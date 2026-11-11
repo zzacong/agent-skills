@@ -9,10 +9,12 @@ disable-model-invocation: true
 This invocation authorizes deleting merged local worktrees and branches and
 remote branches. Ask before removing anything else.
 
-1. Require the current worktree to be on `main`; otherwise stop. Fetch and
-   prune all remotes. Identify `main`'s upstream; if it is behind, fast-forward
-   only. Stop if the upstream is missing, the branches have diverged, or the
-   update fails.
+1. If not on `main`, switch to it only in the primary worktree, with a clean
+   working tree and without changing directory. If in a linked worktree, or if
+   the switch cannot be made safely in place, stop and report why; never change
+   directory to another worktree. Fetch and prune all remotes. Identify `main`'s
+   upstream; if it is behind, fast-forward only. Stop if the upstream is
+   missing, the branches have diverged, or the update fails.
 2. Identify branches merged into the fetched upstream `main`: either their tip
    is an ancestor of it, or a merged PR targeting that `main` confirms the
    exact branch tip (including squash merges). If a squash merge cannot be
