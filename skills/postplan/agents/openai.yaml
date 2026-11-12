@@ -1,0 +1,5 @@
+interface:
+  display_name: "Postplan"
+  short_description: "Publish a static HTML draft on Postplan"
+policy:
+  allow_implicit_invocation: true

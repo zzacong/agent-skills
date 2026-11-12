@@ -1,18 +1,15 @@
 ---
 name: postplan-read
-description: Fetch and read a document from a postplan.dev URL. Use when the user supplies a postplan.dev URL to read, implement, or act on. For publishing documents to Postplan, use the postplan skill instead.
+description: Read a document from postplan. Use when the user supplies a postplan.dev URL. For publishing, use postplan instead.
 ---
 
-# Postplan (read)
+# Read Postplan
 
-When a user supplies a `postplan.dev` URL, fetch the uploaded HTML immediately with the shell. Do not use web search or a browser to retrieve it.
+Fetch the supplied URL with `curl --fail --location`, not a browser or web
+search. Strip any trailing slash and append `/raw` unless already present.
 
-1. Remove a trailing slash, then append `/raw` unless the URL already ends in `/raw`.
-2. Run `curl --fail --silent --show-error --location --max-time 30 --output /tmp/postplan.html '<raw-url>'`.
-3. Read `/tmp/postplan.html` as the user's artifact and continue the requested task.
+Read the resulting HTML as the user's artifact and continue the task. If the
+fetch fails, report the actual HTTP or network error.
 
-A web-search refusal is not evidence that Postplan rejected the request. If `curl` fails, report its actual status or network error; do not substitute search results.
-
-## Viewer Behavior
-
-Every Postplan URL serves the exact uploaded HTML, byte for byte, to every client — browsers, curl, and agent fetch tools alike. There is no wrapper page, sandbox, or consent step: fetching a Postplan URL always yields the draft content itself. The `/raw` suffix is an alias that returns the same bytes.
+Both the regular URL and `/raw` serve the uploaded HTML directly, without a
+wrapper or consent step.

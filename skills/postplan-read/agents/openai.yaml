@@ -1,0 +1,5 @@
+interface:
+  display_name: "Read Postplan"
+  short_description: "Read a Postplan document"
+policy:
+  allow_implicit_invocation: true

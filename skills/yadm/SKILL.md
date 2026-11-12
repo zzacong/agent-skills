@@ -6,43 +6,32 @@ disable-model-invocation: true
 
 # yadm
 
-Stage, commit, and push the files named in the arguments. yadm tracks paths relative to `$HOME`.
+Stage, commit, and push only the files named in the arguments; leave other
+changes untouched. yadm paths are relative to `$HOME`.
 
-Only the resolved target files get committed. Other modified files in `yadm status` stay untouched.
+Resolve each argument in order, stopping at the first match:
 
-## 1. Resolve each argument to files
+1. An existing path under `$HOME` (absolute, `~/...`, or relative to cwd).
+   Stop if an explicit path is outside `$HOME` or doesn't exist.
+2. A tracked name matching every word, case-insensitively, in `yadm ls-files`.
+3. An untracked name within `~/.config`, `~/.pi`, or `~/.agents` (max depth 4,
+   excluding `node_modules`), or a top-level dotfile. Never search all of `~`
+   or `/`.
 
-Try in order, stop at the first match:
+A name without an alternate suffix includes all yadm alternates of that file,
+including untracked ones: `zshrc` means both `.zshrc##os.Darwin` and
+`.zshrc##os.Linux`. An explicitly named alternate selects only that file. Ask
+about other ambiguous matches or no matches. Ask before staging credential-like
+files (`auth`, `token`, `secret`, `credential`, `.env`, `.pem`, `.key`, or
+`id_*` in the name).
 
-1. **Path**: an existing path (`~/...`, absolute, or relative to cwd) under `$HOME`; else stop.
-2. **Tracked name**: `yadm ls-files` and filter by every word in the argument (case-insensitive), e.g. `yadm ls-files | rg -i pi | rg -i settings`.
-3. **Untracked name**: search only known config roots, never `~` or `/`:
-   `find ~/.config ~/.pi ~/.agents -maxdepth 4 -iname '*<name>*' -not -path '*/node_modules/*'`, plus top-level dotfiles via `ls -d ~/.*<name>*`.
+Check status without `-u` or `--untracked-files`, which floods output across
+`$HOME`. If the index contains anything outside the targets, stop and ask. If
+no targets changed, report that and stop. Stage exact paths only; stop on
+ignored paths. Verify the index contains exactly the targets and unstage extras.
 
-One exact match: proceed. Ambiguous or none: list candidates and ask. Alternates (`file##condition`, e.g. `.zshrc##os.Darwin`) count as separate candidates.
-
-Stop and ask before staging any credential-like file (names containing `auth`, `token`, `secret`, `credential`, or `.env`, or extensions `.pem`, `.key`, or `id_*`).
-
-## 2. Check the index is clean
-
-Run `yadm status`. Never pass `-u` / `--untracked-files` (in any form): it lists every untracked file in `$HOME` and floods the output. Run `yadm diff --cached --name-only`. If the index holds anything that isn't a resolved target, stop and ask. No changes to targets: report nothing to commit and stop.
-
-## 3. Stage and verify
-
-Run `yadm add -- <exact paths>`. Never `yadm add -A`, `.`, or an unlisted directory. Ignored path: stop and report.
-
-Confirm `yadm diff --cached --name-only` matches the targets exactly. Unstage extras with `yadm reset -q -- <path>`.
-
-## 4. Commit
-
-Write a Conventional Commit subject from `yadm diff --cached`: `<type>(<scope>): <imperative description>`. Use the tool name as the scope (`pi`, `zsh`, `ghostty`). Example: `chore(zsh): track zshrc`.
-
-One commit per tool or scope; stage and commit each group separately.
-
-## 5. Push
-
-Run `yadm push`. Never force-push. If the push is rejected, stop and report; don't pull or rebase without asking.
-
-## Report
-
-Commit hashes and subjects, push result, and any targets skipped or left for the user.
+Commit only one tool or scope at a time, staging each group separately. Use a
+Conventional Commit subject scoped to the tool, e.g. `chore(zsh): track zshrc`.
+Push without force. If rejected, stop and report; don't pull or rebase without
+asking. Report commit hashes and subjects, the push result, and any skipped or
+remaining targets.

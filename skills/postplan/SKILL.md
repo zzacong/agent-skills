@@ -1,83 +1,44 @@
 ---
 name: postplan
-description: Publish a plan, proposal, brief, architecture note, or similar document as a static HTML draft on Postplan, or update a draft published earlier. Use when the user asks to publish or upload to Postplan. To read a postplan.dev URL, use the postplan-read skill instead.
+description: Publish or update a plan, proposal, brief, or similar document on Postplan. For reading a postplan.dev URL, use postplan-read instead.
 ---
 
 # Postplan
 
-Publish one complete static HTML document as a Postplan draft and hand back the URL.
+Publish a complete static HTML document and return its Postplan URL.
 
-## Workflow
+Copy `template.html` beside this skill. Keep its CSS and structure intact;
+write the document in `<main>` and fill in the footer's intended audience,
+keeping the Postplan stamp. A short contextual phrase is fine; omit dates.
+Use an `h1` title and one-line subtitle, and link the first mention of tools,
+projects, and documents with public HTTPS pages. If there are sources, end with
+a Sources section linking each public source and saying what it contributed;
+use a descriptive name when no public page exists.
 
-1. Copy `template.html` (next to this file) verbatim. It is the frozen skeleton: full CSS, header, main, footer. Do not restyle, resize, or restructure anything outside `<main>`.
-2. Write only content inside `<main>`:
-   - Replace the placeholder `<header>`: an `h1` document title plus a one-line subtitle.
-   - Write the body sections. Tables, `pre`/`code`, lists, and the `note` / `warnbox` callout classes inherit the frozen styles. Link the first mention of any tool, project, or document that has a public HTTPS page (`<a href="…">pi's docs/packages.md</a>`), instead of leaving it as plain text.
-   - If the document draws on sources, end `<main>` with an `<h2>Sources</h2>` section. Each source is a link when it has a public HTTPS page — descriptive link text plus what it contributed:
+Save to `/tmp/postplan-<slug>.html`, with the kebab-case title truncated to 40
+characters, then upload with `pnpm dlx postplan upload <path>`. Return the draft
+URL and delete the temporary file. Don't write the HTML in the workspace.
 
-     ```html
-     <li>
-       <a href="https://…">pi's docs/packages.md</a> — tool schema cost figures
-     </li>
-     ```
+The CLI maps absolute paths to draft IDs in `~/.postplan/drafts.json`, even
+after deletion. For revisions, use the same path to update the draft in place;
+only use `--new` when explicitly asked for a fresh draft. The printed raw URL
+serves the same HTML and can be shared with another agent.
 
-     Fall back to a plain descriptive name only when no public page exists. Never raw local filesystem paths, secrets, or private URLs. Omit the section if there are no sources.
+## Layout and safety
 
-   - In the `<footer>`, keep the "Drafted with Postplan" stamp and fill in what the document was generated for. You may add one short contextual phrase. No date.
-3. Save to `/tmp/postplan-<slug>.html`, where slug is the kebab-case document title trimmed to 40 characters. The path is deterministic: same title, same path.
-4. Upload:
+Use the template's styles and semantic HTML. For content that needs an unusual
+layout, add a separate style block with new, scoped classes using the template's
+variables. Don't override the frozen rules, restyle existing elements or
+callouts, or change the page's colors, fonts, or measure. A `.wide` element may
+break out of the default measure; preserve its `width`, `position`, `left`, and
+`transform`, and use `margin-block` for vertical spacing.
 
-   ```sh
-   pnpm dlx postplan upload /tmp/postplan-<slug>.html
-   ```
-
-5. Return the Postplan URL to the user, then delete the tmp file.
-
-## Revisions
-
-The CLI maps absolute file paths to draft IDs in `~/.postplan/drafts.json`, and the mapping survives file deletion. Re-uploading from the same path updates the existing draft (the CLI prints "Updated draft"). So:
-
-- To revise a document, regenerate it to the same slug path and upload again — it updates in place.
-- Never pass `--new` unless the user explicitly asks for a fresh draft.
-
-## Working Files
-
-Never write the HTML into the current workspace or project directory. The only local artifact is the slug-named tmp file, deleted immediately after upload.
-
-## CSS Extensions
-
-The template's CSS is the only sanctioned styling for the document itself. When the content genuinely cannot be expressed with the existing primitives (an unusual layout: timeline, comparison columns, step figure), you may add CSS under all of these constraints:
-
-- In a separate `<style>` block placed after the frozen one. The frozen block is never edited.
-- Additive only: never override the frozen rules or restyle `body`, `h1`–`h3`, `p`, `table`, `code`, `.note`, or `.warnbox`, and never change the page's colors, fonts, or measure.
-- Build from the template's CSS variables (`var(--accent)`, `var(--line)`, `var(--code-bg)`, …) so new constructs match both light and dark schemes automatically.
-- Scoped to new class names; no element-wide selectors beyond the frozen set.
-
-Styling the document is frozen; laying out an unusual content shape is permitted under these rules. The default measure is 46rem — you may break out beyond it per-element (e.g. via `.wide` for tables, charts, or side-by-side comparisons) when you deem it necessary.
-
-> `.wide` centering — the frozen rule is `width: min(92vw, 70rem); position: relative; left: 50%; transform: translateX(-50%)`. It uses `left` (not `margin-left`) so it composes safely with other classes that set `margin` (e.g. `.chart-card { margin: 0 0 16px }` would otherwise clobber a `margin-left: 50%` breakout and shift the element left by ~344 px). Never override `left`, `transform`, `position`, or `width` on a `.wide` element, and prefer `margin-block` for vertical spacing if you need custom margins.
-
-## Document Rules
-
-Allowed:
-
-- Semantic HTML.
-- A `<style>` block per the CSS Extensions rules above.
-- Normal document metadata such as charset, viewport, and title.
-- Links to ordinary HTTPS pages.
-- Images from HTTPS or data URLs when necessary.
-
-Do not include:
-
-- JavaScript.
-- `<script>` tags.
-- Inline event handlers such as `onclick`, `onload`, or `onerror`.
-- `javascript:` URLs.
-- Forms.
-- Iframes, embeds, objects, or applets.
-- Meta refresh redirects.
-- Secrets, tokens, private URLs, or local filesystem paths.
+HTTPS or data URL images are allowed when needed. Exclude scripts, event
+handlers, `javascript:` URLs, forms, embeds, iframes, objects, applets, meta
+refreshes, secrets, private URLs, and local paths.
 
 ## CLI Notes
 
-Postplan stores CLI auth and draft mappings in `~/.postplan`. The CLI prints both a draft URL and a `Raw HTML` URL. Either works for any client; hand the `Raw HTML` URL to another agent when you want the most explicit form.
+Postplan stores CLI auth and draft mappings in `~/.postplan`. The CLI prints
+both a draft URL and a `Raw HTML` URL. Either works for any client; hand the
+`Raw HTML` URL to another agent when you want the most explicit form.
