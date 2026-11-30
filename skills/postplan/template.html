@@ -179,9 +179,37 @@
         color: var(--muted);
         font-size: 13.5px;
       }
+      /* Full-width bar pinned to the top edge that fills with scroll progress.
+         Decorative and CSS-only: no script, and browsers without scroll-driven
+         animations simply show no bar. */
+      @media (prefers-reduced-motion: no-preference) {
+        @supports (animation-timeline: scroll()) {
+          @keyframes scroll-progress {
+            from {
+              transform: scaleX(0);
+            }
+            to {
+              transform: scaleX(1);
+            }
+          }
+          .scroll-progress {
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: 0;
+            z-index: 10;
+            height: 3px;
+            background: var(--accent);
+            transform-origin: 0 50%;
+            animation: scroll-progress auto linear;
+            animation-timeline: scroll(root block);
+          }
+        }
+      }
     </style>
   </head>
   <body>
+    <div class="scroll-progress" aria-hidden="true"></div>
     <main>
       <header>
         <!-- Replace this header. h1 is the document title; the subtitle is one line of context. -->
