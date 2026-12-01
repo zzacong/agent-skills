@@ -1,10 +1,10 @@
 ---
-name: tidy
+name: housekeeping
 description: Update main and remove merged worktrees and branches.
 disable-model-invocation: true
 ---
 
-# Tidy
+# Housekeeping
 
 This authorizes deleting merged local worktrees and local and remote branches;
 ask before removing anything else.

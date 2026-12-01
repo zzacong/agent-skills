@@ -1,5 +1,5 @@
 interface:
-  display_name: "Tidy"
+  display_name: "Housekeeping"
   short_description: "Update main and clean up merged branches"
 policy:
   allow_implicit_invocation: false
