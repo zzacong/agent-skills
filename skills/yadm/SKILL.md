@@ -13,7 +13,12 @@ Resolve each argument in order, stopping at the first match:
 
 1. An existing path under `$HOME` (absolute, `~/...`, or relative to cwd).
    Stop if an explicit path is outside `$HOME` or doesn't exist.
-2. A tracked name matching every word, case-insensitively, in `yadm ls-files`.
+2. A tracked path in `yadm ls-files` that loosely matches the argument. Ignore
+   case and punctuation (`.`, `/`, `-`, `_`) on both sides, then check whether
+   the argument appears as a substring of the path. So `agentsmd` matches
+   `.agents/AGENTS.md`, and `fish` matches `.config/fish/config.fish`.
+   Tracked matches are the intended targets: use the ones with changes without
+   asking, and skip unchanged ones. Do not fall through to step 3.
 3. An untracked name within `~/.config`, `~/.pi`, or `~/.agents` (max depth 4,
    excluding `node_modules`), or a top-level dotfile. Never search all of `~`
    or `/`.
@@ -21,9 +26,9 @@ Resolve each argument in order, stopping at the first match:
 A name without an alternate suffix includes all yadm alternates of that file,
 including untracked ones: `zshrc` means both `.zshrc##os.Darwin` and
 `.zshrc##os.Linux`. An explicitly named alternate selects only that file. Ask
-about other ambiguous matches or no matches. Ask before staging credential-like
-files (`auth`, `token`, `secret`, `credential`, `.env`, `.pem`, `.key`, or
-`id_*` in the name).
+only when there are no tracked matches and several untracked matches, or no
+matches at all. Ask before staging credential-like files (`auth`, `token`,
+`secret`, `credential`, `.env`, `.pem`, `.key`, or `id_*` in the name).
 
 Check status without `-u` or `--untracked-files`, which floods output across
 `$HOME`. If the index contains anything outside the targets, stop and ask. If
