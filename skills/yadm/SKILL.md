@@ -9,7 +9,11 @@ disable-model-invocation: true
 Stage, commit, and push only the files named in the arguments; leave other
 changes untouched. yadm paths are relative to `$HOME`.
 
-Resolve each argument in order, stopping at the first match:
+The argument `all` means every tracked path with changes, staged or unstaged,
+from `yadm status --short --untracked-files=no`. It does not mean untracked
+files. Still apply the credential-file check to each path.
+
+Otherwise, resolve each argument in order, stopping at the first match:
 
 1. An existing path under `$HOME` (absolute, `~/...`, or relative to cwd).
    Stop if an explicit path is outside `$HOME` or doesn't exist.
