@@ -15,8 +15,11 @@ files. Still apply the credential-file check to each path.
 
 Otherwise, resolve each argument in order, stopping at the first match:
 
-1. An existing path under `$HOME` (absolute, `~/...`, or relative to cwd).
-   Stop if an explicit path is outside `$HOME` or doesn't exist.
+1. An existing path under `$HOME`. Absolute and `~/...` paths resolve directly.
+   Relative paths (e.g. `.config/fish/conf.d/functions.fish`) try `$HOME/<arg>`
+   first, then cwd-relative, since the user usually means home-relative even
+   from another directory. Stop if an explicit path is outside `$HOME` or
+   doesn't exist.
 2. A tracked path in `yadm ls-files` that loosely matches the argument. Ignore
    case and punctuation (`.`, `/`, `-`, `_`) on both sides, then check whether
    the argument appears as a substring of the path. So `agentsmd` matches
