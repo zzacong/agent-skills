@@ -25,9 +25,11 @@ Otherwise, resolve each argument in order, stopping at the first match:
    from another directory. Stop if an explicit path is outside `$HOME` or
    doesn't exist.
 2. A tracked path in `yadm ls-files` that loosely matches the argument. Ignore
-   case and punctuation (`.`, `/`, `-`, `_`) on both sides, then check whether
-   the argument appears as a substring of the path. So `agentsmd` matches
-   `.agents/AGENTS.md`, and `fish` matches `.config/fish/config.fish`.
+   case, whitespace, and punctuation (`.`, `/`, `-`, `_`) on both sides, then
+   check whether the argument appears as a substring of the path. So `agentsmd`
+   matches `.agents/AGENTS.md`, and `fish` matches `.config/fish/config.fish`.
+   A multi-word argument matches when its words appear in order in the path, so
+   `pi settings` matches `.pi/agent/settings.json`.
    Tracked matches are the intended targets: use the ones with changes without
    asking, and skip unchanged ones. Do not fall through to step 3.
 3. An untracked name within `~/.config`, `~/.pi`, or `~/.agents` (max depth 4,
@@ -40,6 +42,10 @@ including untracked ones: `zshrc` means both `.zshrc##os.Darwin` and
 only when there are no tracked matches and several untracked matches, or no
 matches at all. Ask before staging credential-like files (`auth`, `token`,
 `secret`, `credential`, `.env`, `.pem`, `.key`, or `id_*` in the name).
+
+Run every yadm command from `$HOME`. From another directory, status and diff
+paths come out relative to cwd (`../../.pi/...`), and `yadm diff -- <path>`
+prints nothing for an unstaged change.
 
 Check status without `-u` or `--untracked-files`, which floods output across
 `$HOME`. If the index contains anything outside the targets, stop and ask. If
