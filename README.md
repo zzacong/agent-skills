@@ -21,7 +21,6 @@ The frontmatter `name` falls back to the directory name.
 | `postplan-read`       | Fetch and read a `postplan.dev` URL.                                                          |
 | `rebase-pr`           | Rebase an open pull request onto main, push it, then monitor its checks.                      |
 | `ticket-sweep`        | Implement all open local tickets in dependency order.                                         |
-| `yadm`                | Stage, commit, and push dotfiles to the yadm repo by loose name or path.                      |
 
 ## Development
 
