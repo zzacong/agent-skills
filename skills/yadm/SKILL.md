@@ -13,6 +13,10 @@ The argument `all` means every tracked path with changes, staged or unstaged,
 from `yadm status --short --untracked-files=no`. It does not mean untracked
 files. Still apply the credential-file check to each path.
 
+The argument `staged` means the paths already in the index, from
+`yadm diff --cached --name-only`. Commit exactly those without asking, and do
+not stage anything else. Still apply the credential-file check to each path.
+
 Otherwise, resolve each argument in order, stopping at the first match:
 
 1. An existing path under `$HOME`. Absolute and `~/...` paths resolve directly.
